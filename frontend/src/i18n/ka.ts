@@ -7,6 +7,7 @@ import { clients } from './ka/clients';
 import { collab } from './ka/collab';
 import { command } from './ka/command';
 import { core } from './ka/core';
+import { countdowns } from './ka/countdowns';
 import { insights } from './ka/insights';
 import { landing } from './ka/landing';
 import { notifications } from './ka/notifications';
@@ -25,6 +26,7 @@ export const ka: Record<string, string> = {
   ...projects,
   ...prompts,
   ...routines,
+  ...countdowns,
   ...collab,
   ...ai,
   ...command,

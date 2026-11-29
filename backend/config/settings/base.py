@@ -69,6 +69,7 @@ INSTALLED_APPS = [
     "apps.projects",
     "apps.prompts",
     "apps.routines",
+    "apps.countdowns",
     "apps.time_tracking",
     "apps.collab",
     "apps.sharing",

@@ -33,6 +33,7 @@ export const NAV_TARGETS: NavTarget[] = [
   { id: 'routine', label: 'Personal routine', href: '/routine/personal', keywords: 'რუტინა' },
   { id: 'routine-b', label: 'Business routine', href: '/routine/business', keywords: 'სამუშაო რუტინა' },
   { id: 'rules', label: 'Rules', href: '/routine/rules', keywords: 'წესები' },
+  { id: 'countdowns', label: 'Countdowns', href: '/countdowns', keywords: 'countdown diet ქაუნთდაუნი დიეტა დათვლა' },
   { id: 'insights', label: 'Insights', href: '/insights/daily', keywords: 'analytics review ანალიტიკა' },
   { id: 'time', label: 'Time tracking', href: '/insights/time', keywords: 'timer entries დრო' },
   { id: 'time-history', label: 'Time history', href: '/time/history', keywords: 'cycle sleep work history ისტორია დრო' },

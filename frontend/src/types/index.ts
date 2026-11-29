@@ -746,6 +746,35 @@ export interface DonationAddress {
   note: string;
 }
 
+export interface CountdownSummary {
+  status: 'upcoming' | 'active' | 'finished';
+  /** The user's today on the server - use it instead of the browser clock. */
+  today: ISODate;
+  total_days: number;
+  /** 1 on the start date; 0 before the start and after the end. */
+  day_number: number;
+  elapsed_days: number;
+  /** Days after today up to the end date: 0 on the last day. */
+  days_left: number;
+  days_until_start: number;
+  progress: number;
+  broken_days: number;
+  kept_days: number;
+  broken_dates: ISODate[];
+  today_broken: boolean;
+  clean_streak: number;
+}
+
+export interface Countdown {
+  id: ID;
+  title: string;
+  start_date: ISODate;
+  end_date: ISODate;
+  show_on_dashboard: boolean;
+  order: number;
+  summary: CountdownSummary;
+}
+
 export interface TelegramStatus {
   linked: boolean;
   username?: string;

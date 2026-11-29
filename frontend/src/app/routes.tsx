@@ -38,6 +38,7 @@ const PromptDetail = lazy(() => import('~/routes/prompts/Detail'));
 const RoutinePersonal = lazy(() => import('~/routes/routine/Personal'));
 const RoutineBusiness = lazy(() => import('~/routes/routine/Business'));
 const Rules = lazy(() => import('~/routes/routine/Rules'));
+const Countdowns = lazy(() => import('~/routes/Countdowns'));
 const InsightsDaily = lazy(() => import('~/routes/insights/Daily'));
 const InsightsWeekly = lazy(() => import('~/routes/insights/Weekly'));
 const InsightsMonthly = lazy(() => import('~/routes/insights/Monthly'));
@@ -104,6 +105,7 @@ export const routes: RouteDefinition[] = [
       { path: '/routine/personal', component: RoutinePersonal },
       { path: '/routine/business', component: RoutineBusiness },
       { path: '/routine/rules', component: Rules },
+      { path: '/countdowns', component: Countdowns },
       { path: '/insights', component: () => <Navigate href="/insights/daily" /> },
       { path: '/insights/daily', component: InsightsDaily },
       { path: '/insights/weekly', component: InsightsWeekly },

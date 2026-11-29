@@ -104,6 +104,7 @@ export function CommandPalette(): JSX.Element {
     { id: 'routine', label: 'Personal routine', icon: <ListChecks size={15} />, run: go('/routine/personal') },
     { id: 'routine-b', label: 'Business routine', icon: <ListChecks size={15} />, run: go('/routine/business') },
     { id: 'rules', label: 'Rules', icon: <ListChecks size={15} />, run: go('/routine/rules') },
+    { id: 'countdowns', label: 'Countdowns', icon: <ListChecks size={15} />, keywords: 'countdown diet ქაუნთდაუნი დიეტა', run: go('/countdowns') },
     { id: 'insights', label: 'Insights', icon: <ArrowRight size={15} />, keywords: 'analytics review daily weekly', run: go('/insights/daily') },
     { id: 'time', label: 'Time tracking', icon: <ArrowRight size={15} />, keywords: 'timer entries', run: go('/insights/time') },
     { id: 'settings', label: 'Settings', icon: <ArrowRight size={15} />, keywords: 'preferences telegram account', run: go('/settings') },
