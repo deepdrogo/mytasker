@@ -506,12 +506,9 @@ def cycle(user, now: datetime | None = None) -> dict:
         if entry is not None:
             running = {"kind": entry.category, "started_at": entry.started_at}
 
-    targets = {
-        SLEEP: int(getattr(prefs, "sleep_target_minutes", 480) or 0),
-        "business": int(getattr(prefs, "business_hours_target_minutes", 600) or 0),
-        "fun": int(getattr(prefs, "fun_target_minutes", 240) or 0),
-        "exercise": int(getattr(prefs, "exercise_target_minutes", 120) or 0),
-    }
+    from apps.accounts.models import daily_targets
+
+    targets = daily_targets(prefs, timezone.localtime(now, user_zone(user)).date())
     tracked = sum(seconds.values())
     window = int((now - start).total_seconds())
     return {

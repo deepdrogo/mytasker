@@ -1,5 +1,5 @@
 import type { JSX } from 'solid-js';
-import { createSignal } from 'solid-js';
+import { createSignal, For } from 'solid-js';
 import { ApiError } from '~/api/client';
 import { fxLevel, setFxLevel } from '~/app/fx';
 import { Button } from '~/components/ui/Button';
@@ -13,6 +13,8 @@ import styles from './Settings.module.css';
 
 /** The timeline owns the Crypto world dates; this form never sends them, so it cannot overwrite them. */
 type PreferencesForm = Omit<UserPreferences, 'crypto_world_start' | 'crypto_world_end'>;
+type WeekendTargetKey = 'weekend_business_target_minutes' | 'weekend_sleep_target_minutes' | 'weekend_fun_target_minutes' | 'weekend_exercise_target_minutes';
+type WeekdayTargetKey = 'business_hours_target_minutes' | 'sleep_target_minutes' | 'fun_target_minutes' | 'exercise_target_minutes';
 
 export default function PreferencesSection(): JSX.Element {
   const initial = authStore.user()?.preferences;
@@ -25,6 +27,10 @@ export default function PreferencesSection(): JSX.Element {
     sleep_target_minutes: initial?.sleep_target_minutes ?? 480,
     fun_target_minutes: initial?.fun_target_minutes ?? 240,
     exercise_target_minutes: initial?.exercise_target_minutes ?? 120,
+    weekend_business_target_minutes: initial?.weekend_business_target_minutes ?? null,
+    weekend_sleep_target_minutes: initial?.weekend_sleep_target_minutes ?? null,
+    weekend_fun_target_minutes: initial?.weekend_fun_target_minutes ?? null,
+    weekend_exercise_target_minutes: initial?.weekend_exercise_target_minutes ?? null,
     planned_bedtime: initial?.planned_bedtime ?? null,
     planned_wake_time: initial?.planned_wake_time ?? null,
     morning_summary_enabled: initial?.morning_summary_enabled ?? true,
@@ -41,6 +47,12 @@ export default function PreferencesSection(): JSX.Element {
   const set = <K extends keyof PreferencesForm>(key: K, value: PreferencesForm[K]) => setForm((f) => ({ ...f, [key]: value }));
   const hours = (minutes: number) => String(Math.round((minutes / 60) * 10) / 10);
   const hhmm = (v: string) => v.slice(0, 5);
+  const weekendTargets: Array<{ key: WeekendTargetKey; weekday: WeekdayTargetKey; label: string; max: number }> = [
+    { key: 'weekend_business_target_minutes', weekday: 'business_hours_target_minutes', label: 'Business hours target / day', max: 24 },
+    { key: 'weekend_sleep_target_minutes', weekday: 'sleep_target_minutes', label: 'Sleep target / night (hours)', max: 16 },
+    { key: 'weekend_fun_target_minutes', weekday: 'fun_target_minutes', label: 'Fun target / 24h (hours)', max: 24 },
+    { key: 'weekend_exercise_target_minutes', weekday: 'exercise_target_minutes', label: 'Exercise target / 24h (hours)', max: 24 },
+  ];
 
   const save = async () => {
     setBusy(true);
@@ -151,6 +163,31 @@ export default function PreferencesSection(): JSX.Element {
         <p class={styles.dim}>
           {t('Off: the everyday routine pauses on Saturday and Sunday and does not count against you. Rules still apply every day. Blocks scheduled only for weekend days always show.')}
         </p>
+
+        <div class={styles.rowText}>
+          <strong>{t('Weekend targets')}</strong>
+          <span class={styles.rowHint}>{t('Saturday and Sunday only. Leave a field empty to keep the weekday target.')}</span>
+        </div>
+        <div class={styles.grid}>
+          <For each={weekendTargets}>
+            {(target) => (
+              <Field label={t(target.label)}>
+                <Input
+                  type="number"
+                  min={0}
+                  max={target.max}
+                  step={0.5}
+                  placeholder={hours(form()[target.weekday])}
+                  value={form()[target.key] === null ? '' : hours(form()[target.key] as number)}
+                  onInput={(e) => {
+                    const raw = e.currentTarget.value.trim();
+                    set(target.key, raw === '' ? null : Math.round(Number(raw) * 60));
+                  }}
+                />
+              </Field>
+            )}
+          </For>
+        </div>
 
         <hr class={styles.divider} />
 

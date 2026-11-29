@@ -1,12 +1,13 @@
 """The rolling 24-hour cycle: sleep, work, fun and exercise counted over the last 24 hours."""
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 import pytest
 from django.utils import timezone
 
 from apps.time_tracking import services
 from apps.time_tracking.models import SleepSession, TimeEntry
+from common.tz import user_zone
 
 pytestmark = pytest.mark.django_db
 
@@ -127,6 +128,39 @@ def test_targets_are_preferences(auth_client):
 
     assert targets == {"sleep": 480, "business": 480, "fun": 180, "exercise": 90}
     too_long = auth_client.patch("/api/v1/auth/me/preferences/", {"fun_target_minutes": 2000}, format="json")
+    assert too_long.status_code == 400
+
+
+def test_weekend_targets_apply_only_on_saturday_and_sunday(auth_client, user):
+    saved = auth_client.patch(
+        "/api/v1/auth/me/preferences/",
+        {
+            "business_hours_target_minutes": 360,
+            "weekend_business_target_minutes": 60,
+            "weekend_fun_target_minutes": 600,
+        },
+        format="json",
+    )
+    assert saved.status_code == 200
+    user.refresh_from_db()
+    zone = user_zone(user)
+    saturday = datetime(2026, 12, 5, 12, tzinfo=zone)
+    monday = datetime(2026, 12, 7, 12, tzinfo=zone)
+
+    weekend = services.cycle(user, now=saturday)["target_minutes"]
+    weekday = services.cycle(user, now=monday)["target_minutes"]
+    assert weekend == {"sleep": 480, "business": 60, "fun": 600, "exercise": 120}
+    assert weekday == {"sleep": 480, "business": 360, "fun": 240, "exercise": 120}
+
+    cleared = auth_client.patch(
+        "/api/v1/auth/me/preferences/", {"weekend_business_target_minutes": None}, format="json"
+    )
+    assert cleared.status_code == 200
+    user.refresh_from_db()
+    assert services.cycle(user, now=saturday)["target_minutes"]["business"] == 360
+    too_long = auth_client.patch(
+        "/api/v1/auth/me/preferences/", {"weekend_fun_target_minutes": 2000}, format="json"
+    )
     assert too_long.status_code == 400
 
 

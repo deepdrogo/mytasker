@@ -109,6 +109,11 @@ export interface UserPreferences {
   sleep_target_minutes: number;
   fun_target_minutes: number;
   exercise_target_minutes: number;
+  /** Saturday and Sunday overrides; null = the same as a weekday. */
+  weekend_business_target_minutes: number | null;
+  weekend_sleep_target_minutes: number | null;
+  weekend_fun_target_minutes: number | null;
+  weekend_exercise_target_minutes: number | null;
   planned_bedtime: string | null;
   planned_wake_time: string | null;
   morning_summary_enabled: boolean;

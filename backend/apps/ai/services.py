@@ -17,6 +17,7 @@ from typing import Any
 from django.db import transaction
 from django.utils import timezone
 
+from apps.accounts.models import daily_targets
 from apps.ai.models import AIAction
 from apps.ai.provider import LLMError, LLMNotConfigured, LLMResponse, get_provider, is_configured
 from apps.ai.tools import TOOLS, tool_definitions
@@ -82,7 +83,7 @@ def _context_block(user) -> str:
         f"User: {user.display_name}. Local time: {local.strftime('%A %Y-%m-%d %H:%M')} ({user.timezone}).\n"
         f"Interface language: {reply_language(user)}.\n"
         f"Default task type: {getattr(prefs, 'default_task_type', 'personal')}. "
-        f"Business target: {getattr(prefs, 'business_hours_target_minutes', 600)} min/day.\n"
+        f"Business target today: {daily_targets(prefs, local.date())['business']} min.\n"
         f"Open projects & startups:\n{project_lines}\n"
         f"Routine blocks (personal + business):\n{routine_lines}\n"
         f"Rules:\n{rule_lines}"
