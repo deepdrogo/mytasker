@@ -13,6 +13,7 @@ api_v1 = [
     path("", include("apps.projects.urls")),
     path("", include("apps.prompts.urls")),
     path("", include("apps.routines.urls")),
+    path("", include("apps.countdowns.urls")),
     path("", include("apps.time_tracking.urls")),
     path("", include("apps.collab.urls")),
     path("", include("apps.sharing.urls")),

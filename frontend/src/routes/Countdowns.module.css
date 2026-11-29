@@ -1,0 +1,293 @@
+/* Countdowns page: stats on top, then the whole countdown as a calendar. Broken days are the only red here. */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-8);
+  max-width: 980px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  padding: var(--s-6) var(--s-7);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-xl);
+  background: var(--g-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.panelHead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-4);
+}
+
+.panelTitle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.panelTitle h2 {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+}
+
+.panelTitle span {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--c-text-dim);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(4, 1fr);
+  gap: var(--s-4);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: var(--s-4) var(--s-5);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  background: var(--white-030);
+}
+
+.stat strong {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: var(--fw-semibold);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--c-text);
+}
+
+.stat span {
+  font-size: 10px;
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-text-dim);
+}
+
+.statBig strong {
+  font-size: 34px;
+  text-shadow: var(--neon-text);
+}
+
+.statBroken strong,
+.statBroken span {
+  color: var(--c-urgent);
+}
+
+.bar {
+  height: 6px;
+  border-radius: var(--r-full);
+  background: var(--white-060);
+  overflow: hidden;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--g-ink);
+  transition: width var(--t-slow);
+}
+
+.todayBtn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  height: 36px;
+  padding: 0 var(--s-6);
+  border-radius: var(--r-md);
+  border: 1.5px solid var(--c-border-strong);
+  background: var(--white-030);
+  color: var(--c-text-dim);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition:
+    background var(--t-fast),
+    color var(--t-fast),
+    border-color var(--t-fast);
+}
+
+.todayBtn:hover {
+  color: var(--c-urgent);
+  border-color: var(--c-urgent-line);
+}
+
+.todayBtnOn,
+.todayBtnOn:hover {
+  background: var(--c-urgent-soft);
+  border-color: var(--c-urgent);
+  color: var(--c-urgent);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-6);
+  font-size: var(--fs-xs);
+  color: var(--c-text-dim);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.keyKept {
+  background: var(--white-160);
+}
+
+.keyBroken {
+  background: var(--c-urgent);
+}
+
+.keyAhead {
+  border: 1px dashed var(--c-border-strong);
+}
+
+.legendHint {
+  margin-left: auto;
+  color: var(--c-text-faint);
+}
+
+.months {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: var(--s-7) var(--s-8);
+}
+
+.month {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.monthName {
+  font-size: 11px;
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c-text);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.weekday {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--c-text-faint);
+}
+
+.day,
+.outside {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.outside {
+  color: var(--white-160);
+}
+
+.day {
+  border: 1px solid transparent;
+  padding: 0;
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+  transition:
+    background var(--t-fast),
+    transform var(--t-fast),
+    border-color var(--t-fast);
+}
+
+.day:not(:disabled):hover {
+  transform: scale(1.08);
+  border-color: var(--grey-ff);
+}
+
+.kept {
+  background: var(--white-160);
+  color: var(--c-text);
+}
+
+.broken {
+  background: var(--c-urgent);
+  color: var(--grey-ff);
+  font-weight: var(--fw-semibold);
+  box-shadow: 0 0 10px var(--c-urgent-soft);
+}
+
+.ahead {
+  background: transparent;
+  border: 1px dashed var(--c-border);
+  color: var(--c-text-faint);
+  cursor: default;
+}
+
+.today {
+  box-shadow: 0 0 0 2px var(--grey-ff);
+}
+
+.broken.today {
+  box-shadow:
+    0 0 0 2px var(--grey-ff),
+    0 0 12px var(--c-urgent-line);
+}
+
+.day:disabled:not(.ahead) {
+  cursor: progress;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+}
+
+@media (max-width: 760px) {
+  .panel {
+    padding: var(--s-5);
+  }
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .statBig {
+    grid-column: 1 / -1;
+  }
+  .legendHint {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+}

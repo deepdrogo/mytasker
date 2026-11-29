@@ -18,6 +18,7 @@ import {
   FolderKanban,
   Handshake,
   History,
+  Hourglass,
   LayoutDashboard,
   LayoutGrid,
   Lightbulb,
@@ -114,6 +115,7 @@ const SECTIONS: NavSection[] = [
       { label: 'Personal', href: '/routine/personal', icon: () => <Repeat size={15} /> },
       { label: 'Business', href: '/routine/business', icon: () => <ListChecks size={15} /> },
       { label: 'Rules', href: '/routine/rules', icon: () => <ScrollText size={15} /> },
+      { label: 'Countdowns', href: '/countdowns', icon: () => <Hourglass size={15} /> },
     ],
   },
   {
@@ -206,6 +208,7 @@ const ROUTINE_LINKS: NavLink[] = [
   { label: 'Personal', href: '/routine/personal', icon: () => <Repeat size={15} /> },
   { label: 'Business', href: '/routine/business', icon: () => <ListChecks size={15} /> },
   { label: 'Rules', href: '/routine/rules', icon: () => <ScrollText size={15} /> },
+  { label: 'Countdowns', href: '/countdowns', icon: () => <Hourglass size={15} /> },
 ];
 
 const INSIGHT_LINKS: NavLink[] = [

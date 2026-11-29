@@ -9,6 +9,7 @@ import { For, Show, createSignal } from 'solid-js';
 import { Page } from '~/components/shared/Page';
 import { ErrorNote, Skeleton } from '~/components/ui/Feedback';
 import { AdWorkStrip } from '~/features/ads/AdWork';
+import { CountdownCards } from '~/features/countdowns/CountdownCard';
 import { dashboardApi } from '~/features/dashboard/api';
 import { TaskAgenda } from '~/features/dashboard/TaskAgenda';
 import { WorkingBoard } from '~/features/projects/WorkingBoard';
@@ -70,7 +71,7 @@ export default function Dashboard(): JSX.Element {
                 </div>
               </section>
 
-              {/* Side column: the day's numbers */}
+              {/* Side column: the day's numbers, then the countdowns */}
               <section class={cx(styles.col, styles.side)}>
                 <div class={styles.stats}>
                   <Stat label={t('Done')} value={String(d().metrics.tasks_completed)} />
@@ -80,6 +81,7 @@ export default function Dashboard(): JSX.Element {
                   <Stat label={t('Streak')} value={<><Flame size={12} /> {d().streak}</>} />
                   <Stat label={t('Personal')} value={formatMinutes(d().metrics.personal_minutes)} />
                 </div>
+                <CountdownCards />
               </section>
 
               {/* Bottom, full width: routine and rules side by side */}
