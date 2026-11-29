@@ -110,6 +110,11 @@ class UserPreference(TimeStampedModel):
     # calendar day, so split or shifted sleep still adds up.
     fun_target_minutes = models.PositiveIntegerField(default=240)
     exercise_target_minutes = models.PositiveIntegerField(default=120)
+    # Saturday and Sunday overrides for the four targets above. Empty = the same as a weekday.
+    weekend_business_target_minutes = models.PositiveIntegerField(null=True, blank=True)
+    weekend_sleep_target_minutes = models.PositiveIntegerField(null=True, blank=True)
+    weekend_fun_target_minutes = models.PositiveIntegerField(null=True, blank=True)
+    weekend_exercise_target_minutes = models.PositiveIntegerField(null=True, blank=True)
     # "Reset" on the 24-hour cycle: the ring counts from this moment until it falls out of the 24-hour window.
     # Nothing is deleted - history keeps every entry.
     cycle_reset_at = models.DateTimeField(null=True, blank=True)
@@ -138,6 +143,27 @@ class UserPreference(TimeStampedModel):
 
     def __str__(self) -> str:
         return f"Preferences({self.user_id})"
+
+
+TARGET_DEFAULTS = {"sleep": 480, "business": 600, "fun": 240, "exercise": 120}
+_TARGET_FIELDS = {
+    "sleep": ("sleep_target_minutes", "weekend_sleep_target_minutes"),
+    "business": ("business_hours_target_minutes", "weekend_business_target_minutes"),
+    "fun": ("fun_target_minutes", "weekend_fun_target_minutes"),
+    "exercise": ("exercise_target_minutes", "weekend_exercise_target_minutes"),
+}
+
+
+def daily_targets(prefs: UserPreference | None, day) -> dict[str, int]:
+    """Minutes per kind for `day`: on Saturday and Sunday a weekend override wins where one is set."""
+    weekend = day.weekday() >= 5
+    out = {}
+    for kind, (field, weekend_field) in _TARGET_FIELDS.items():
+        value = getattr(prefs, weekend_field, None) if weekend else None
+        if value is None:
+            value = getattr(prefs, field, TARGET_DEFAULTS[kind]) if prefs is not None else TARGET_DEFAULTS[kind]
+        out[kind] = int(value or 0)
+    return out
 
 
 class EmailToken(TimeStampedModel):

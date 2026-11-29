@@ -39,6 +39,10 @@ class UserPreferenceSerializer(serializers.ModelSerializer):
             "sleep_target_minutes",
             "fun_target_minutes",
             "exercise_target_minutes",
+            "weekend_business_target_minutes",
+            "weekend_sleep_target_minutes",
+            "weekend_fun_target_minutes",
+            "weekend_exercise_target_minutes",
             "planned_bedtime",
             "planned_wake_time",
             "morning_summary_enabled",
@@ -58,8 +62,8 @@ class UserPreferenceSerializer(serializers.ModelSerializer):
         return value
 
     @staticmethod
-    def _within_a_day(value: int) -> int:
-        if value > 24 * 60:
+    def _within_a_day(value: int | None) -> int | None:
+        if value is not None and value > 24 * 60:
             raise serializers.ValidationError("A day has 24 hours.")
         return value
 
@@ -73,6 +77,18 @@ class UserPreferenceSerializer(serializers.ModelSerializer):
         return self._within_a_day(value)
 
     def validate_exercise_target_minutes(self, value: int) -> int:
+        return self._within_a_day(value)
+
+    def validate_weekend_business_target_minutes(self, value: int | None) -> int | None:
+        return self._within_a_day(value)
+
+    def validate_weekend_sleep_target_minutes(self, value: int | None) -> int | None:
+        return self._within_a_day(value)
+
+    def validate_weekend_fun_target_minutes(self, value: int | None) -> int | None:
+        return self._within_a_day(value)
+
+    def validate_weekend_exercise_target_minutes(self, value: int | None) -> int | None:
         return self._within_a_day(value)
 
     def validate(self, attrs):

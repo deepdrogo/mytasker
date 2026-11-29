@@ -20,6 +20,7 @@ from django.db import transaction
 from django.db.models import Count, Q
 from django.utils import timezone
 
+from apps.accounts.models import daily_targets
 from apps.analytics.models import DailySummary
 from apps.projects.models import Project
 from apps.routines import services as routine_services
@@ -112,9 +113,9 @@ def compute_day(user, day: date) -> DayMetrics:
     m.project_minutes = {str(pid): secs // 60 for pid, secs in totals["by_project"].items()}
     m.sleep_minutes = time_services.sleep_seconds_for_window(user, start, end) // 60
 
-    prefs = _prefs(user)
-    m.business_target_minutes = int(getattr(prefs, "business_hours_target_minutes", 600) or 0)
-    m.sleep_target_minutes = int(getattr(prefs, "sleep_target_minutes", 480) or 0)
+    targets = daily_targets(_prefs(user), day)
+    m.business_target_minutes = targets["business"]
+    m.sleep_target_minutes = targets["sleep"]
 
     items = routine_services.items_for_day(user, None, day)
     completions, _ = routine_services.progress_for_day(user, day)
