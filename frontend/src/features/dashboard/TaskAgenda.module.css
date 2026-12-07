@@ -185,6 +185,17 @@ a.groupHead:hover {
     background var(--t-fast);
 }
 
+.checked {
+  border-color: var(--grey-ff);
+  background: var(--white-160);
+  color: var(--grey-ff);
+}
+
+.check:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 .check:hover {
   border-color: var(--grey-ff);
   background: var(--white-100);

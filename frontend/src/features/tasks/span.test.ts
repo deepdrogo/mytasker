@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inclusiveDays, projectSpan, taskSpan } from './span';
+import { inclusiveDays, projectSpan, repeatsLater, repeatsOn, taskSpan } from './span';
 
 describe('task span', () => {
   it('counts Wednesday through Friday as three days', () => {
@@ -44,5 +44,26 @@ describe('project span', () => {
 
   it('leaves an unscheduled project off the calendar', () => {
     expect(projectSpan({ start_date: null, deadline: '2026-10-10' }, '2026-11-01')).toBeNull();
+  });
+});
+
+describe('repeating spans', () => {
+  const task = (start: string | null, due: string | null, recurrence: unknown = { freq: 'daily' }) => ({
+    recurrence,
+    start_at: start && new Date(`${start}T09:00:00`).toISOString(),
+    due_at: due && new Date(`${due}T20:00:00`).toISOString(),
+  });
+
+  it('covers every day from start to end, only when the task repeats and has both dates', () => {
+    expect(repeatsOn(task('2026-12-08', '2026-12-11'), '2026-12-08')).toBe(true);
+    expect(repeatsOn(task('2026-12-08', '2026-12-11'), '2026-12-10')).toBe(true);
+    expect(repeatsOn(task('2026-12-08', '2026-12-11'), '2026-12-12')).toBe(false);
+    expect(repeatsOn(task('2026-12-08', '2026-12-11', null), '2026-12-09')).toBe(false);
+    expect(repeatsOn(task(null, '2026-12-11'), '2026-12-11')).toBe(false);
+  });
+
+  it('knows when the span has not started yet', () => {
+    expect(repeatsLater(task('2026-12-08', '2026-12-11'), '2026-12-07')).toBe(true);
+    expect(repeatsLater(task('2026-12-08', '2026-12-11'), '2026-12-08')).toBe(false);
   });
 });

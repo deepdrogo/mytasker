@@ -1217,9 +1217,9 @@ def checkin_task(actor: Actor, task_id: int, *, checked: bool = True, skipped: b
     user = actor.user
     task = get_task_for_user(task_id, user)
     assert_can_edit(task, user, Capability.COMPLETE_TASK)
-    if not task.is_ongoing:
-        raise ValidationFailed("Only long-term tasks have daily check-ins.")
     day = today_for(user)
+    if not (task.is_ongoing or repeats_on_day(task, user, day)):
+        raise ValidationFailed("Only long-term tasks, or repeating tasks on a day of their span, have daily check-ins.")
     if skipped:
         TaskCheckin.objects.update_or_create(task=task, date=day, defaults={"checked_by": user, "skipped": True})
     elif checked:
@@ -1227,6 +1227,16 @@ def checkin_task(actor: Actor, task_id: int, *, checked: bool = True, skipped: b
     else:
         TaskCheckin.objects.filter(task=task, date=day).delete()
     return task
+
+
+def repeats_on_day(task: Task, user, day) -> bool:
+    """A repeating task with a start and an end is done day by day inside its span (ticked, not completed)."""
+    from common.tz import day_bounds
+
+    if task.recurrence_id is None or task.start_at is None or task.due_at is None:
+        return False
+    start, end = day_bounds(user, day)
+    return task.start_at < end and task.due_at >= start
 
 
 def checkin_streaks(task_ids: list[int], day) -> dict[int, int]:

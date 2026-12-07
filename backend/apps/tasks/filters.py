@@ -11,6 +11,11 @@ from apps.tasks.models import Task
 from common.tz import day_bounds, week_bounds
 
 
+def _repeats_on(start, end) -> Q:
+    """A repeating task with a start and an end belongs to every day of that span, not only its last one."""
+    return Q(recurrence__isnull=False, start_at__isnull=False, start_at__lt=end, due_at__gte=start)
+
+
 class TaskFilter(filters.FilterSet):
     kind = filters.CharFilter(field_name="kind")
     exclude_kind = filters.CharFilter(method="filter_exclude_kind")
@@ -139,15 +144,17 @@ class TaskFilter(filters.FilterSet):
         user = self.request.user
         now = timezone.now()
         if value == "today":
-            _, end = day_bounds(user)
-            return queryset.filter(due_at__lt=end).exclude(status__in=[Task.Status.DONE, Task.Status.CANCELLED])
+            start, end = day_bounds(user)
+            return queryset.filter(Q(due_at__lt=end) | _repeats_on(start, end)).exclude(
+                status__in=[Task.Status.DONE, Task.Status.CANCELLED]
+            )
         if value == "tomorrow":
             from datetime import timedelta
 
             from common.tz import today_for
 
             start, end = day_bounds(user, today_for(user) + timedelta(days=1))
-            return queryset.filter(due_at__gte=start, due_at__lt=end).exclude(
+            return queryset.filter(Q(due_at__gte=start, due_at__lt=end) | _repeats_on(start, end)).exclude(
                 status__in=[Task.Status.DONE, Task.Status.CANCELLED]
             )
         if value == "week":

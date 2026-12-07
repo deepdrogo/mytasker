@@ -7,6 +7,7 @@ import type { JSX } from 'solid-js';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { tasksApi, taskListKey, type TaskListParams } from '~/features/tasks/api';
 import { priorityTone } from '~/features/tasks/priority';
+import { isoDay, repeatsLater, repeatsOn } from '~/features/tasks/span';
 import { PriorityDots } from '~/features/tasks/PriorityDots';
 import { groupByProject, LOOSE_LABEL, type TaskGroup } from '~/features/tasks/projectGroups';
 import { QuickProjectPicker } from '~/features/tasks/QuickProjectPicker';
@@ -17,6 +18,7 @@ import { authStore } from '~/stores/auth';
 import { tx } from '~/stores/translations';
 import { toast } from '~/stores/ui';
 import type { ID, Task } from '~/types';
+import { cx } from '~/utils/cx';
 import { formatDate, formatDueDate } from '~/utils/format';
 import styles from './TaskAgenda.module.css';
 
@@ -48,7 +50,8 @@ export function TaskAgenda(): JSX.Element {
   const tomorrowTasks = createMemo(() => visible(tomorrow.data()?.results));
   /** "Upcoming" starts tomorrow, so Later is upcoming minus what Tomorrow already holds. */
   const laterTasks = createMemo(() => {
-    const taken = new Set(tomorrowTasks().map((task) => task.id));
+    // A repeating span already sits in Today and Tomorrow; Later keeps only what is not shown above.
+    const taken = new Set([...todayTasks(), ...tomorrowTasks()].map((task) => task.id));
     return visible(upcoming.data()?.results).filter((task) => !taken.has(task.id));
   });
 
@@ -60,7 +63,19 @@ export function TaskAgenda(): JSX.Element {
       return next;
     });
 
+  /** A repeating span on one of its days: the tick is today's check-in and the task stays. */
+  const checkIn = async (task: Task) => {
+    try {
+      await tasksApi.checkin(task.id, !task.today_checked);
+      if (!task.today_checked) toast(t('Checked in for today'));
+      refreshAll();
+    } catch {
+      toast(t('Could not update the task.'));
+    }
+  };
+
   const complete = async (task: Task) => {
+    if (repeatsOn(task, isoDay(new Date()))) return checkIn(task);
     hide(task.id, true);
     try {
       await tasksApi.complete(task.id);
@@ -185,6 +200,8 @@ function Row(props: {
   onChanged: () => void;
 }): JSX.Element {
   const tag = () => tagFor(props.task);
+  const daily = () => repeatsOn(props.task, isoDay(new Date()));
+  const waiting = () => repeatsLater(props.task, isoDay(new Date()));
   const use12h = () => authStore.user()?.preferences.time_format === '12h';
   const title = () => tx('task', props.task.id, 'title', props.task.title);
   const meta = () => {
@@ -205,7 +222,23 @@ function Row(props: {
         .filter(Boolean)
         .join(' ')}
     >
-      <button type="button" class={styles.check} onClick={() => props.onDone(props.task)} aria-label={t('Mark done')} title={t('Mark done')}>
+      <button
+        type="button"
+        class={cx(styles.check, daily() && props.task.today_checked && styles.checked)}
+        onClick={() => props.onDone(props.task)}
+        disabled={waiting()}
+        aria-pressed={daily() ? props.task.today_checked : undefined}
+        aria-label={daily() ? t('Check in for today') : t('Mark done')}
+        title={
+          waiting()
+            ? t('Starts {date} - tick it each day from then', { date: formatDate(props.task.start_at) })
+            : daily()
+              ? props.task.today_checked
+                ? t('Checked in today')
+                : t('Check in for today')
+              : t('Mark done')
+        }
+      >
         <Check size={11} />
       </button>
       <button type="button" class={styles.title} onClick={() => props.onOpen(props.task)} title={title()}>
