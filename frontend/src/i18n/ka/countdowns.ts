@@ -32,7 +32,7 @@ export const countdowns: Record<string, string> = {
   'Tap a past day to mark or clear it.': 'დააჭირე გასულ დღეს, რომ მონიშნო ან მოხსნა.',
 
   // Editor
-  Diet: 'დიეტა',
+  'Healthy eating': 'სწორი კვება',
   'Pick a start and an end date.': 'აირჩიე დაწყებისა და დასრულების თარიღი.',
   'The end date cannot be before the start.': 'დასრულების თარიღი დაწყებამდე ვერ იქნება.',
   'Show on the Dashboard': 'დეშბორდზე ჩვენება',

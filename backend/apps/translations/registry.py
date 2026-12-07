@@ -150,6 +150,13 @@ REGISTRY: dict[str, Translatable] = {
             visible_to=_owner_only,
             audience=_owner_audience,
         ),
+        Translatable(
+            type="countdown",
+            model_path="countdowns.Countdown",
+            fields=("title",),
+            visible_to=_owner_only,
+            audience=_owner_audience,
+        ),
     )
 }
 

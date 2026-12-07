@@ -1,14 +1,14 @@
 // MyTasker — countdowns: every day from start to end on a calendar. Broken days are red; tap any day up to today
 // to mark or clear it.
 
-import { Hourglass, MoreHorizontal, Plus, X } from 'lucide-solid';
+import { useSearchParams } from '@solidjs/router';
+import { Hourglass, Pencil, Plus, X } from 'lucide-solid';
 import type { JSX } from 'solid-js';
-import { For, Show, createMemo, createSignal } from 'solid-js';
+import { For, Show, createEffect, createMemo, createSignal } from 'solid-js';
 import { ApiError } from '~/api/client';
 import { Page } from '~/components/shared/Page';
 import { Button } from '~/components/ui/Button';
 import { Drawer } from '~/components/ui/Drawer';
-import { Dropdown } from '~/components/ui/Dropdown';
 import { ConfirmDialog, EmptyState, ErrorNote, Skeleton } from '~/components/ui/Feedback';
 import { Checkbox, Field, Input } from '~/components/ui/Input';
 import { countdownsApi, type CountdownInput } from '~/features/countdowns/api';
@@ -16,6 +16,7 @@ import { formatLongDate, headline } from '~/features/countdowns/CountdownCard';
 import { countdownMonths } from '~/features/countdowns/dates';
 import { createQuery } from '~/hooks/createQuery';
 import { intlLocale, t } from '~/i18n';
+import { tx } from '~/stores/translations';
 import { toast } from '~/stores/ui';
 import type { Countdown, ISODate } from '~/types';
 import { cx } from '~/utils/cx';
@@ -26,6 +27,16 @@ const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 export default function Countdowns(): JSX.Element {
   const query = createQuery<Countdown[]>(() => 'countdowns:all', () => countdownsApi.list());
   const [editing, setEditing] = createSignal<Countdown | 'new' | null>(null);
+  // "?edit=<id>" (the pencil on the Dashboard card) opens that countdown's editor straight away.
+  const [search, setSearch] = useSearchParams<{ edit?: string }>();
+  createEffect(() => {
+    const id = Number(search.edit);
+    const match = id ? query.data()?.find((countdown) => countdown.id === id) : undefined;
+    if (match) {
+      setEditing(match);
+      setSearch({ edit: undefined }, { replace: true });
+    }
+  });
 
   return (
     <>
@@ -103,20 +114,15 @@ function CountdownPanel(props: { countdown: Countdown; onEdit: () => void }): JS
     <section class={styles.panel}>
       <header class={styles.panelHead}>
         <div class={styles.panelTitle}>
-          <h2>{props.countdown.title}</h2>
+          <h2>{tx('countdown', props.countdown.id, 'title', props.countdown.title)}</h2>
           <span>
             {formatLongDate(props.countdown.start_date)} → {formatLongDate(props.countdown.end_date)}
           </span>
         </div>
-        <Dropdown
-          label={t('Countdown actions')}
-          items={[{ label: t('Edit'), onSelect: props.onEdit }]}
-          trigger={(menu) => (
-            <Button variant="ghost" size="icon-sm" onClick={menu.toggle} aria-label={t('More')}>
-              <MoreHorizontal size={15} />
-            </Button>
-          )}
-        />
+        <Button variant="ghost" size="sm" onClick={props.onEdit} title={t('Change the start and end dates or the name')}>
+          <Pencil size={13} />
+          {t('Edit dates')}
+        </Button>
       </header>
 
       <div class={styles.stats}>
@@ -292,7 +298,7 @@ function CountdownEditor(props: { countdown: Countdown | null; open: boolean; on
                 <Field label={t('Name')} required error={error()}>
                   <Input
                     value={form().title ?? ''}
-                    placeholder={t('Diet')}
+                    placeholder={t('Healthy eating')}
                     onInput={(e) => setForm((f) => ({ ...f, title: e.currentTarget.value }))}
                     autofocus
                   />

@@ -21,9 +21,9 @@ export interface TranslationEntry {
   translations?: Record<string, Record<string, string>>;
 }
 
-export type TranslatableType = 'task' | 'project' | 'idea' | 'prompt' | 'comment' | 'routine_item' | 'rule';
+export type TranslatableType = 'task' | 'project' | 'idea' | 'prompt' | 'comment' | 'routine_item' | 'rule' | 'countdown';
 
-const TRANSLATABLE = new Set<string>(['task', 'project', 'idea', 'prompt', 'comment', 'routine_item', 'rule']);
+const TRANSLATABLE = new Set<string>(['task', 'project', 'idea', 'prompt', 'comment', 'routine_item', 'rule', 'countdown']);
 
 const BATCH_DELAY_MS = 60;
 const BATCH_SIZE = 200;

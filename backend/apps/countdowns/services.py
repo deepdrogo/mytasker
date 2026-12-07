@@ -5,6 +5,7 @@ from datetime import date, timedelta
 from django.db import transaction
 
 from apps.countdowns.models import Countdown, CountdownLapse
+from apps.translations.services import request_translation
 from common.exceptions import NotFound, ValidationFailed
 from common.tz import today_for
 
@@ -95,7 +96,9 @@ def create_countdown(user, **fields) -> Countdown:
     if "order" not in data:
         last = Countdown.objects.filter(owner=user).order_by("-order").values_list("order", flat=True).first()
         data["order"] = (last or 0) + 1
-    return Countdown.objects.create(owner=user, **data)
+    countdown = Countdown.objects.create(owner=user, **data)
+    request_translation("countdown", countdown.pk)
+    return countdown
 
 
 @transaction.atomic
@@ -114,6 +117,8 @@ def update_countdown(user, countdown_id: int, **fields) -> Countdown:
     _check_range(countdown.start_date, countdown.end_date)
     if changed:
         countdown.save(update_fields=[*changed, "updated_at"])
+        if "title" in changed:
+            request_translation("countdown", countdown.pk)
     return countdown
 
 
