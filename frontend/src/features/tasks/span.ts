@@ -53,3 +53,22 @@ export function projectSpan(project: { start_date: string | null; deadline: stri
   const end = project.deadline ?? (openEnd > project.start_date ? openEnd : project.start_date);
   return end >= project.start_date ? { start: project.start_date, end } : { start: end, end: project.start_date };
 }
+
+/**
+ * A repeating task with both a start and an end is done day by day inside that span: on each of its days the
+ * round box is a check-in for the day, not completion. Before the span starts it cannot be ticked yet.
+ */
+export function repeatingSpan(task: { recurrence: unknown; start_at: string | null; due_at: string | null }): DaySpan | null {
+  if (!task.recurrence || !task.start_at || !task.due_at) return null;
+  return taskSpan(task);
+}
+
+export function repeatsOn(task: { recurrence: unknown; start_at: string | null; due_at: string | null }, day: string): boolean {
+  const span = repeatingSpan(task);
+  return Boolean(span && span.start <= day && day <= span.end);
+}
+
+export function repeatsLater(task: { recurrence: unknown; start_at: string | null; due_at: string | null }, today: string): boolean {
+  const span = repeatingSpan(task);
+  return Boolean(span && span.start > today);
+}

@@ -105,7 +105,11 @@ class TaskViewSet(viewsets.ModelViewSet):
     def _context_for(self, tasks) -> dict:
         """Serializer context plus check-in streaks for whichever long-term tasks are in this response."""
         context = self.get_serializer_context()
-        ongoing_ids = [task.pk for task in tasks if getattr(task, "is_ongoing", False)]
+        ongoing_ids = [
+            task.pk
+            for task in tasks
+            if getattr(task, "is_ongoing", False) or (task.recurrence_id and task.start_at and task.due_at)
+        ]
         if ongoing_ids:
             context["checkin_streaks"] = services.checkin_streaks(ongoing_ids, today_for(self.request.user))
         return context

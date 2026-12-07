@@ -46,7 +46,7 @@ import { startTimer, stopTimer, timerStore } from '~/stores/timer';
 import { toast } from '~/stores/ui';
 import type { Task, TaskKind } from '~/types';
 import { cx } from '~/utils/cx';
-import { inclusiveDays, taskSpan } from '~/features/tasks/span';
+import { inclusiveDays, isoDay, repeatsLater, repeatsOn, taskSpan } from '~/features/tasks/span';
 import { endOfDay, formatDate, formatDueDate, formatDuration } from '~/utils/format';
 import styles from './TaskRow.module.css';
 
@@ -123,7 +123,10 @@ export function TaskRow(props: TaskRowProps): JSX.Element {
     }
   };
 
-  const ongoing = () => props.task.is_ongoing && props.task.status !== 'done';
+  /** Long-term work, or a repeating task on a day of its span: ticked day by day, not completed. */
+  const ongoing = () => props.task.status !== 'done' && (props.task.is_ongoing || repeatsOn(props.task, isoDay(new Date())));
+  /** A repeating span that has not started yet: nothing to tick today, and completing would end every day of it. */
+  const notStarted = () => props.task.status !== 'done' && !props.task.is_ongoing && repeatsLater(props.task, isoDay(new Date()));
   const checkedToday = () => optimisticChecked() ?? props.task.today_checked;
 
   /** Long-term tasks: the round box is today's check-in, not completion. */
@@ -414,7 +417,7 @@ export function TaskRow(props: TaskRowProps): JSX.Element {
       <button
         class={cx(styles.checkbox, ongoing() && styles.checkinBox, ongoing() && checkedToday() && styles.checkedToday)}
         onClick={toggleComplete}
-        disabled={busy() || !props.task.can_edit}
+        disabled={busy() || !props.task.can_edit || notStarted()}
         aria-label={
           ongoing()
             ? checkedToday()
@@ -425,7 +428,15 @@ export function TaskRow(props: TaskRowProps): JSX.Element {
               : t('Complete {title}', { title: title() })
         }
         aria-pressed={ongoing() ? checkedToday() : done()}
-        title={ongoing() ? (checkedToday() ? t('Checked in today') : t('Check in for today')) : undefined}
+        title={
+          ongoing()
+            ? checkedToday()
+              ? t('Checked in today')
+              : t('Check in for today')
+            : notStarted()
+              ? t('Starts {date} - tick it each day from then', { date: formatDate(props.task.start_at) })
+              : undefined
+        }
       >
         <Show when={done() || (ongoing() && checkedToday())}>
           <Check size={12} />

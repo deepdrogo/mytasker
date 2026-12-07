@@ -82,9 +82,9 @@ const SECTIONS: NavSection[] = [
   {
     label: 'Tasks',
     links: [
+      { label: 'All', href: '/tasks/all', icon: () => <LayoutGrid size={15} /> },
       { label: 'Clients', href: '/tasks/clients', icon: () => <Handshake size={15} /> },
       { label: 'Advertising', href: '/ads', icon: () => <Megaphone size={15} /> },
-      { label: 'All', href: '/tasks/all', icon: () => <LayoutGrid size={15} /> },
       { label: 'Personal', href: '/tasks/personal', icon: () => <User size={15} /> },
       { label: 'Business', href: '/tasks/business', icon: () => <Briefcase size={15} /> },
       { label: 'Crypto world', href: '/tasks/crypto', icon: () => <Bitcoin size={15} /> },
@@ -135,8 +135,8 @@ const ASSISTANT_SECTIONS: NavSection[] = [
   {
     label: 'Tasks',
     links: [
-      { label: 'Clients', href: '/tasks/clients', icon: () => <Handshake size={15} /> },
       { label: 'All', href: '/tasks/all', icon: () => <LayoutGrid size={15} /> },
+      { label: 'Clients', href: '/tasks/clients', icon: () => <Handshake size={15} /> },
       { label: 'Personal', href: '/tasks/personal', icon: () => <User size={15} /> },
       { label: 'Business', href: '/tasks/business', icon: () => <Briefcase size={15} /> },
       { label: 'Crypto world', href: '/tasks/crypto', icon: () => <Bitcoin size={15} /> },
@@ -185,9 +185,9 @@ const DAY_LINKS: NavLink[] = [
 ];
 
 const TASK_LINKS: NavLink[] = [
+  { label: 'All', href: '/tasks/all', icon: () => <LayoutGrid size={15} /> },
   { label: 'Clients', href: '/tasks/clients', icon: () => <Handshake size={15} /> },
   { label: 'Advertising', href: '/ads', icon: () => <Megaphone size={15} /> },
-  { label: 'All', href: '/tasks/all', icon: () => <LayoutGrid size={15} /> },
   { label: 'Personal', href: '/tasks/personal', icon: () => <User size={15} /> },
   { label: 'Business', href: '/tasks/business', icon: () => <Briefcase size={15} /> },
   { label: 'Crypto world', href: '/tasks/crypto', icon: () => <Bitcoin size={15} /> },
