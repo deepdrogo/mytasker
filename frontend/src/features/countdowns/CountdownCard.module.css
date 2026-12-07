@@ -46,6 +46,25 @@
   color: var(--c-text);
 }
 
+.editLink {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-left: auto;
+  border-radius: var(--r-sm);
+  color: var(--c-text-faint);
+}
+
+.editLink:hover {
+  background: var(--g-glass-active);
+  color: var(--c-text);
+}
+
+.editLink + .link {
+  margin-left: var(--s-2);
+}
+
 .link {
   font-family: var(--font-mono);
   font-size: 11px;

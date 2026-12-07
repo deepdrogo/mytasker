@@ -117,6 +117,11 @@ export const core: Record<string, string> = {
   'Task duplicated': 'დავალება დუბლირდა',
   Tomorrow: 'ხვალ',
   Later: 'შემდეგ',
+  // Repeating task with a start and an end: ticked day by day
+  'Starts {date} - tick it each day from then': 'იწყება {date}-ს — იქიდან ყოველ დღე მონიშნე',
+  // Countdowns: editing the dates
+  'Edit dates': 'თარიღების შეცვლა',
+  'Change the start and end dates or the name': 'დაწყების და დასრულების თარიღის ან სახელის შეცვლა',
   // Dashboard: weekend, this week's time
   'Today is your day off!': 'დღეს დასვენების დღე გაქვს!',
   'Rest and recharge - the work will still be here on Monday.': 'დაისვენე და ძალა მოიკრიბე — საქმე ორშაბათსაც აქ დაგხვდება.',

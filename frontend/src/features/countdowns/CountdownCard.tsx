@@ -1,13 +1,14 @@
 // MyTasker — countdowns on the Dashboard: days left to the end date, and one button for "I broke it today".
 
 import { A } from '@solidjs/router';
-import { Hourglass, X } from 'lucide-solid';
+import { Hourglass, Pencil, X } from 'lucide-solid';
 import type { JSX } from 'solid-js';
 import { For, Show, createSignal } from 'solid-js';
 import { countdownsApi } from '~/features/countdowns/api';
 import { localDate } from '~/features/countdowns/dates';
 import { createQuery } from '~/hooks/createQuery';
 import { intlLocale, t } from '~/i18n';
+import { tx } from '~/stores/translations';
 import { toast } from '~/stores/ui';
 import type { Countdown, ISODate } from '~/types';
 import { cx } from '~/utils/cx';
@@ -42,6 +43,7 @@ export function CountdownCard(props: { countdown: Countdown }): JSX.Element {
   const [busy, setBusy] = createSignal(false);
   const s = () => props.countdown.summary;
   const head = () => headline(props.countdown);
+  const title = () => tx('countdown', props.countdown.id, 'title', props.countdown.title);
 
   const toggleToday = async () => {
     setBusy(true);
@@ -61,10 +63,18 @@ export function CountdownCard(props: { countdown: Countdown }): JSX.Element {
   };
 
   return (
-    <section class={cx(styles.card, s().today_broken && styles.brokenToday)} aria-label={props.countdown.title}>
+    <section class={cx(styles.card, s().today_broken && styles.brokenToday)} aria-label={title()}>
       <header class={styles.head}>
         <Hourglass size={13} class={styles.icon} />
-        <span class={styles.title}>{props.countdown.title}</span>
+        <span class={styles.title}>{title()}</span>
+        <A
+          href={`/countdowns?edit=${props.countdown.id}`}
+          class={styles.editLink}
+          aria-label={t('Edit dates')}
+          title={t('Change the start and end dates or the name')}
+        >
+          <Pencil size={12} />
+        </A>
         <A href="/countdowns" class={styles.link}>
           {t('Calendar')} →
         </A>
@@ -74,6 +84,11 @@ export function CountdownCard(props: { countdown: Countdown }): JSX.Element {
         <span class={styles.big}>{head().value}</span>
         <div class={styles.mainText}>
           <span class={styles.caption}>{head().caption}</span>
+          <Show when={s().status === 'upcoming'}>
+            <span class={styles.end}>
+              {t('Starts')}: {formatLongDate(props.countdown.start_date)}
+            </span>
+          </Show>
           <span class={styles.end}>
             {t('Ends')}: {formatLongDate(props.countdown.end_date)}
           </span>
