@@ -68,3 +68,61 @@ def test_no_checkin_before_the_span_starts(client_for, user):
     response = client.post(f"/api/v1/tasks/{task['id']}/checkin/", {"checked": True}, format="json")
 
     assert response.status_code == 400
+
+
+def _end_of(user, offset: int):
+    _, end = day_bounds(user, today_for(user) + timedelta(days=offset))
+    return end - timedelta(minutes=1)
+
+
+def test_moving_a_repeating_span_to_tomorrow_skips_today_and_keeps_the_end(client_for, user):
+    client = client_for(user)
+    task = _span_task(client, -1, 3, user)
+    end_before = Task.objects.get(pk=task["id"]).due_at
+
+    response = client.post(
+        "/api/v1/tasks/bulk-reschedule/", {"task_ids": [task["id"]], "due_at": _end_of(user, 1).isoformat()}, format="json"
+    )
+
+    assert response.data["updated"] == [task["id"]]
+    moved = Task.objects.get(pk=task["id"])
+    assert moved.start_at == day_bounds(user, today_for(user) + timedelta(days=1))[0]
+    assert moved.due_at == end_before
+    assert "Bank Circle" not in _titles(client, "today")
+    assert "Bank Circle" in _titles(client, "tomorrow")
+
+
+def test_moving_a_repeating_span_past_its_end_stretches_it(client_for, user):
+    client = client_for(user)
+    task = _span_task(client, -2, 0, user)
+
+    client.post("/api/v1/tasks/bulk-reschedule/", {"task_ids": [task["id"]], "due_at": _end_of(user, 1).isoformat()}, format="json")
+
+    moved = Task.objects.get(pk=task["id"])
+    assert moved.due_at == _end_of(user, 1)
+    assert "Bank Circle" in _titles(client, "tomorrow")
+    assert "Bank Circle" not in _titles(client, "today")
+
+
+def test_moving_a_plain_task_to_tomorrow_works_as_before(client_for, user):
+    client = client_for(user)
+    task = client.post("/api/v1/tasks/", {"title": "Plain", "due_at": _end_of(user, 0).isoformat()}, format="json").data
+
+    client.post("/api/v1/tasks/bulk-reschedule/", {"task_ids": [task["id"]], "due_at": _end_of(user, 1).isoformat()}, format="json")
+
+    assert "Plain" in _titles(client, "tomorrow")
+    assert "Plain" not in _titles(client, "today")
+
+
+def test_a_start_after_the_new_due_moves_with_it_instead_of_failing(client_for, user):
+    client = client_for(user)
+    task = _span_task(client, 3, 5, user, recurrence=False, title="Later span")
+
+    response = client.post(
+        "/api/v1/tasks/bulk-reschedule/", {"task_ids": [task["id"]], "due_at": _end_of(user, 1).isoformat()}, format="json"
+    )
+
+    assert response.data["updated"] == [task["id"]]
+    moved = Task.objects.get(pk=task["id"])
+    assert moved.start_at == day_bounds(user, today_for(user) + timedelta(days=1))[0]
+    assert moved.due_at == _end_of(user, 1)

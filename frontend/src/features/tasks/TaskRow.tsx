@@ -266,11 +266,15 @@ export function TaskRow(props: TaskRowProps): JSX.Element {
     }
   };
 
-  /** Quick reschedule from the menu: date only. A clock time is only ever set by hand in the editor. */
+  /**
+   * Quick reschedule from the menu: date only (a clock time is only ever set by hand in the editor). The server
+   * decides the span: a repeating task with a start and an end carries on from that day and skips the days before.
+   */
   const dueOn = async (offset: number, message: string) => {
     if (!props.task.can_edit) return;
     try {
-      await tasksApi.update(props.task.id, { due_at: endOfDay(offset), due_has_time: false });
+      const result = await tasksApi.bulkReschedule([props.task.id], endOfDay(offset));
+      if (result.skipped.includes(props.task.id)) throw new Error('skipped');
       props.onChanged?.();
       toast(message);
     } catch {

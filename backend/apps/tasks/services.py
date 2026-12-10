@@ -1096,6 +1096,27 @@ def reorder_subtasks(user, parent_id: int, ordered_ids: list[int]) -> list[int]:
 BULK_MAX_TASKS = 200
 
 
+def rescheduled_span(task: Task, due_at: datetime | None, user) -> tuple[datetime | None, datetime | None]:
+    """
+    Where a task's start and due land when it is moved to the day of ``due_at`` (Today / Tomorrow / a date).
+
+    A repeating task with a span is done day by day, so moving it means "skip the days before, carry on from
+    there": the span now starts that day and keeps its end (or stretches to that day if it ended earlier).
+    Any other task simply takes the new due date; a start that would sit after it moves to that day too.
+    """
+    from common.tz import day_bounds, user_zone
+
+    if due_at is None:
+        return task.start_at, None
+    day_start, _ = day_bounds(user, timezone.localtime(due_at, user_zone(user)).date())
+    if task.recurrence_id is not None and task.start_at is not None and task.due_at is not None:
+        return day_start, max(task.due_at, due_at)
+    start_at = task.start_at
+    if start_at is not None and start_at > due_at:
+        start_at = day_start
+    return start_at, due_at
+
+
 def bulk_reschedule(
     actor: Actor, task_ids: list[int], *, due_at: datetime | None, due_has_time: bool = False
 ) -> dict[str, list[int]]:
@@ -1121,7 +1142,15 @@ def bulk_reschedule(
     for task_id in ids:
         try:
             with transaction.atomic():
-                update_task(actor, task_id, due_at=due_at, due_has_time=bool(due_at) and due_has_time)
+                task = get_task_for_user(task_id, actor.user)
+                start_at, new_due = rescheduled_span(task, due_at, actor.user)
+                update_task(
+                    actor,
+                    task_id,
+                    start_at=start_at,
+                    due_at=new_due,
+                    due_has_time=bool(new_due) and due_has_time,
+                )
         except (NotFound, Forbidden, Conflict, ValidationFailed):
             skipped.append(task_id)
         else:
