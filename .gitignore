@@ -19,3 +19,32 @@ frontend/.vite/
 .idea/
 .vscode/
 *.swp
+
+# Secrets, keys and certificates - never in git (examples are fine)
+.env
+.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+age-key*.txt
+key.txt
+
+# Database files, dumps and backups
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.sql.gz
+*.age
+
+# Uploads and build output
+media/
+uploads/
+dist/
+build/
