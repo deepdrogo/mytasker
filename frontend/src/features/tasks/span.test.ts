@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inclusiveDays, projectSpan, repeatsLater, repeatsOn, taskSpan } from './span';
+import { countPerDay, inclusiveDays, projectSpan, repeatsLater, repeatsOn, taskSpan } from './span';
 
 describe('task span', () => {
   it('counts Wednesday through Friday as three days', () => {
@@ -65,5 +65,24 @@ describe('repeating spans', () => {
   it('knows when the span has not started yet', () => {
     expect(repeatsLater(task('2026-12-08', '2026-12-11'), '2026-12-07')).toBe(true);
     expect(repeatsLater(task('2026-12-08', '2026-12-11'), '2026-12-08')).toBe(false);
+  });
+});
+
+describe('countPerDay', () => {
+  const repeating = { recurrence: { freq: 'daily' }, start_at: '2026-12-14T00:00:00', due_at: '2026-12-18T23:59:00' };
+  const plainSpan = { recurrence: null, start_at: '2026-12-14T00:00:00', due_at: '2026-12-18T23:59:00' };
+  const single = { recurrence: null, start_at: null, due_at: '2026-12-14T23:59:00' };
+
+  it('counts a repeating span on every day of it, a plain task on its due day only', () => {
+    const counts = countPerDay([repeating, plainSpan, single], '2026-12-12', '2026-12-25');
+    expect(counts.get('2026-12-14')).toBe(2);
+    expect(counts.get('2026-12-16')).toBe(1);
+    expect(counts.get('2026-12-18')).toBe(2);
+    expect(counts.get('2026-12-19')).toBeUndefined();
+  });
+
+  it('clips a span to the visible range', () => {
+    const counts = countPerDay([repeating], '2026-12-16', '2026-12-17');
+    expect([...counts.keys()]).toEqual(['2026-12-16', '2026-12-17']);
   });
 });

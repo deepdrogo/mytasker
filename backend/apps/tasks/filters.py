@@ -135,7 +135,7 @@ class TaskFilter(filters.FilterSet):
 
     def filter_due_on(self, queryset, name, value):
         start, end = day_bounds(self.request.user, value)
-        return queryset.filter(due_at__gte=start, due_at__lt=end).exclude(
+        return queryset.filter(Q(due_at__gte=start, due_at__lt=end) | _repeats_on(start, end)).exclude(
             status__in=[Task.Status.DONE, Task.Status.CANCELLED]
         )
 

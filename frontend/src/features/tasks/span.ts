@@ -72,3 +72,28 @@ export function repeatsLater(task: { recurrence: unknown; start_at: string | nul
   const span = repeatingSpan(task);
   return Boolean(span && span.start > today);
 }
+
+/**
+ * How many tasks land on each day between `from` and `to` (inclusive), the way the day lists show them: a task on
+ * its due day, and a repeating task with a start and an end on every day of that span.
+ */
+export function countPerDay(
+  tasks: Array<{ recurrence: unknown; start_at: string | null; due_at: string | null }>,
+  from: string,
+  to: string,
+): Map<string, number> {
+  const counts = new Map<string, number>();
+  const add = (day: string) => counts.set(day, (counts.get(day) ?? 0) + 1);
+  for (const task of tasks) {
+    const span = repeatingSpan(task);
+    if (span) {
+      const first = span.start > from ? span.start : from;
+      const last = span.end < to ? span.end : to;
+      for (let day = first; day <= last; day = addDays(day, 1)) add(day);
+      continue;
+    }
+    const due = localDay(task.due_at);
+    if (due && due >= from && due <= to) add(due);
+  }
+  return counts;
+}

@@ -126,3 +126,27 @@ def test_a_start_after_the_new_due_moves_with_it_instead_of_failing(client_for, 
     moved = Task.objects.get(pk=task["id"])
     assert moved.start_at == day_bounds(user, today_for(user) + timedelta(days=1))[0]
     assert moved.due_at == _end_of(user, 1)
+
+
+def _on_day(client, user, offset):
+    day = (today_for(user) + timedelta(days=offset)).isoformat()
+    return [row["title"] for row in client.get("/api/v1/tasks/", {"due_on": day}).data["results"]]
+
+
+def test_day_page_shows_a_repeating_span_on_every_day_inside_it(client_for, user):
+    """The Day page (any picked date) follows Today / Tomorrow: Monday through Friday shows on Monday too."""
+    client = client_for(user)
+    _span_task(client, 2, 6, user)
+
+    assert "Bank Circle" not in _on_day(client, user, 1)
+    for offset in range(2, 7):
+        assert "Bank Circle" in _on_day(client, user, offset)
+    assert "Bank Circle" not in _on_day(client, user, 7)
+
+
+def test_day_page_keeps_a_plain_span_on_its_due_day_only(client_for, user):
+    client = client_for(user)
+    _span_task(client, 2, 6, user, recurrence=False, title="Plain span")
+
+    assert "Plain span" not in _on_day(client, user, 2)
+    assert "Plain span" in _on_day(client, user, 6)
