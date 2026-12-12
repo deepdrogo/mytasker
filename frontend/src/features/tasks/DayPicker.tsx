@@ -5,7 +5,7 @@ import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-sol
 import type { JSX } from 'solid-js';
 import { For, Show, createMemo, createSignal } from 'solid-js';
 import { tasksApi, taskListKey, type TaskListParams } from '~/features/tasks/api';
-import { addDays, dayFromIso, inclusiveDays, isoDay, localDay } from '~/features/tasks/span';
+import { addDays, countPerDay, dayFromIso, inclusiveDays, isoDay } from '~/features/tasks/span';
 import { createQuery } from '~/hooks/createQuery';
 import { intlLocale, t } from '~/i18n';
 import { authStore } from '~/stores/auth';
@@ -82,9 +82,10 @@ export function DayPicker(props: { selected: string; onPick: (iso: string) => vo
     const sorted = [...days].sort();
     return { from: sorted[0] ?? today, to: sorted[sorted.length - 1] ?? today };
   });
+  // Span overlap, not just the due day: a repeating task running Monday to Friday counts on each of those days.
   const countParams = (): TaskListParams => ({
-    due_after: dayFromIso(countRange().from).toISOString(),
-    due_before: dayFromIso(addDays(countRange().to, 1)).toISOString(),
+    span_from: countRange().from,
+    span_to: countRange().to,
     completed: false,
     top_level: true,
     exclude_kind: 'crypto',
@@ -96,14 +97,7 @@ export function DayPicker(props: { selected: string; onPick: (iso: string) => vo
     () => taskListKey('day-picker', countParams()),
     () => tasksApi.list(countParams()),
   );
-  const counts = createMemo(() => {
-    const map = new Map<string, number>();
-    for (const task of countsQuery.data()?.results ?? []) {
-      const day = localDay(task.due_at);
-      if (day) map.set(day, (map.get(day) ?? 0) + 1);
-    }
-    return map;
-  });
+  const counts = createMemo(() => countPerDay(countsQuery.data()?.results ?? [], countRange().from, countRange().to));
 
   const pick = (iso: string) => {
     if (iso < today) return;
