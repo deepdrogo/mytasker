@@ -67,6 +67,8 @@ Most task apps are either a toy or a subscription. MyTasker is neither.
 
 ## ✦ Screenshots
 
+The dashboard and workspace views show a local demo with sample tasks and time records.
+
 <table>
   <tr>
     <td width="50%">
@@ -81,11 +83,11 @@ Most task apps are either a toy or a subscription. MyTasker is neither.
   <tr>
     <td width="50%">
       <img src="docs/assets/task-editor.png" alt="Task editor">
-      <p align="center"><sub><b>Task editor</b> - floating drawer with AI tools, timer and share</sub></p>
+      <p align="center"><sub><b>Task editor</b> - task details, priority, reminders and timer</sub></p>
     </td>
     <td width="50%">
       <img src="docs/assets/insights.png" alt="Insights">
-      <p align="center"><sub><b>Insights</b> - weekly report with deltas vs previous period</sub></p>
+      <p align="center"><sub><b>Insights</b> - daily report with time by project</sub></p>
     </td>
   </tr>
   <tr>
