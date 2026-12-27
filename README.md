@@ -3,13 +3,13 @@
 </p>
 
 <p align="center">
-  <a href="https://mytasker.io"><img alt="Live" src="https://img.shields.io/badge/live-mytasker.io-white?style=for-the-badge&labelColor=000"></a>
-  <img alt="Always free" src="https://img.shields.io/badge/price-always%20free-white?style=for-the-badge&labelColor=000">
-  <img alt="Django" src="https://img.shields.io/badge/Django-5.1-white?style=for-the-badge&logo=django&logoColor=white&labelColor=000">
-  <img alt="SolidJS" src="https://img.shields.io/badge/SolidJS-1.9-white?style=for-the-badge&logo=solid&logoColor=white&labelColor=000">
-  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-16-white?style=for-the-badge&logo=postgresql&logoColor=white&labelColor=000">
-  <img alt="Telegram" src="https://img.shields.io/badge/Telegram-bot-white?style=for-the-badge&logo=telegram&logoColor=white&labelColor=000">
-  <a href="https://t.me/drogoz"><img alt="Author on Telegram" src="https://img.shields.io/badge/author-%40drogoz-white?style=for-the-badge&logo=telegram&logoColor=white&labelColor=000"></a>
+  <a href="https://mytasker.io"><img alt="Live" src="assets/badges/link-live-mytasker-io.svg"></a>
+  <img alt="Always free" src="assets/badges/link-price-always-free.svg">
+  <img alt="Django" src="assets/badges/link-django-5-1.svg">
+  <img alt="SolidJS" src="assets/badges/link-solidjs-1-9.svg">
+  <img alt="PostgreSQL" src="assets/badges/link-postgresql-16.svg">
+  <img alt="Telegram" src="assets/badges/link-telegram-bot.svg">
+  <a href="https://t.me/drogoz"><img alt="Author on Telegram" src="assets/badges/link-author-drogoz.svg"></a>
 </p>
 
 <p align="center">
@@ -288,7 +288,7 @@ Production settings live in `config/settings/prod.py`; `.env` is read by `django
       <h3>👤 Author</h3>
       <p>MyTasker is designed, built and hosted by <b>drogoz</b> - a one-person project, kept free forever.</p>
       <p>Questions, ideas, bugs, or just want to say hi?</p>
-      <p><a href="https://t.me/drogoz"><img alt="Telegram @drogoz" src="https://img.shields.io/badge/Telegram-%40drogoz-white?style=for-the-badge&logo=telegram&logoColor=white&labelColor=000"></a></p>
+      <p><a href="https://t.me/drogoz"><img alt="Telegram @drogoz" src="assets/badges/link-telegram-drogoz.svg"></a></p>
       <p><sub>Also live on the site: <a href="https://mytasker.io/support">mytasker.io/support</a></sub></p>
     </td>
     <td width="50%" valign="top">
